@@ -23,6 +23,8 @@ doctrine:
 when@test:
     doctrine:
         dbal:
+            # Test processes must never inherit a development or production URL.
+            url: 'sqlite:///%kernel.project_dir%/var/cinetech_test.db'
             # "TEST_TOKEN" is typically set by ParaTest
             dbname_suffix: '_test%env(default::TEST_TOKEN)%'
 
