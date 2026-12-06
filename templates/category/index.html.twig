@@ -1,1 +1,8 @@
-{% extends 'base.html.twig' %}{% block title %}Catégories{% endblock %}{% block body %}<h1>Catégories</h1><a href="{{ path('app_category_new') }}">Ajouter une catégorie</a><ul>{% for category in categories %}<li>{{ category.name }} — <a href="{{ path('app_category_edit', {id: category.id}) }}">Modifier</a><form method="post" action="{{ path('app_category_delete', {id: category.id}) }}" style="display:inline"><input type="hidden" name="_token" value="{{ csrf_token('delete_category_' ~ category.id) }}"><button>Supprimer</button></form></li>{% endfor %}</ul>{% endblock %}
+{% extends 'base.html.twig' %}
+
+{% block title %}Catégories · CinéTech{% endblock %}
+
+{% block body %}
+    <section class="page-intro"><p class="eyebrow">Administration du catalogue</p><div class="page-intro__row"><div><h1>Catégories</h1><p>Quelques repères pour parcourir les films.</p></div><a class="button" href="{{ path('app_category_new') }}">Ajouter une catégorie <span aria-hidden="true">+</span></a></div></section>
+    <section class="admin-list" aria-label="Liste des catégories">{% for category in categories %}<article class="admin-list-item"><span class="admin-list-item__icon" aria-hidden="true">✳</span><div class="admin-list-item__copy"><h2>{{ category.name }}</h2><p>Catégorie de la collection CinéTech</p></div><a class="text-link" href="{{ path('app_category_edit', {id: category.id}) }}">Modifier <span aria-hidden="true">↗</span></a><form method="post" action="{{ path('app_category_delete', {id: category.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('delete_category_' ~ category.id) }}"><button class="text-link text-link--danger" type="submit">Supprimer</button></form></article>{% else %}<div class="empty-state empty-state--small"><h2>Aucune catégorie pour le moment.</h2><p>Créez un premier repère pour la collection.</p><a class="button" href="{{ path('app_category_new') }}">Ajouter une catégorie</a></div>{% endfor %}</section>
+{% endblock %}

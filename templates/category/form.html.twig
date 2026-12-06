@@ -1,1 +1,8 @@
-{% extends 'base.html.twig' %}{% block title %}{{ title }}{% endblock %}{% block body %}<h1>{{ title }}</h1>{{ form_start(form) }}{{ form_widget(form) }}<button>Enregistrer</button>{{ form_end(form) }}{% endblock %}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} · CinéTech{% endblock %}
+
+{% block body %}
+    <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ path('app_category_index') }}">Catégories</a><span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav>
+    <section class="simple-form-page"><div class="simple-form-page__intro"><p class="eyebrow">Administration du catalogue</p><h1>{{ title }}</h1><p>Une catégorie claire aide chacun à trouver son prochain film.</p></div><div class="simple-form-card">{{ form_start(form, {attr: {class: 'styled-form'}}) }}{{ form_row(form.name) }}{{ form_rest(form) }}<div class="form-actions"><a class="text-link" href="{{ path('app_category_index') }}">Annuler</a><button class="button" type="submit">Enregistrer <span aria-hidden="true">↗</span></button></div>{{ form_end(form) }}</div></section>
+{% endblock %}

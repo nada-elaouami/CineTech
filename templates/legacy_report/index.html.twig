@@ -1,1 +1,8 @@
-{% extends 'base.html.twig' %}{% block title %}Rapport billetterie Legacy{% endblock %}{% block body %}<h1>Rapport billetterie Legacy</h1><table><thead><tr><th>Film</th><th>Badge</th><th>Moyenne des avis</th></tr></thead><tbody>{% for row in rows %}<tr><td>{{ row.movie.title }}</td><td>{{ row.badge }}</td><td>{{ row.average|number_format(2, ',', ' ') }}</td></tr>{% else %}<tr><td colspan="3">Aucun film.</td></tr>{% endfor %}</tbody></table>{% endblock %}
+{% extends 'base.html.twig' %}
+
+{% block title %}Rapport billetterie Legacy · CinéTech{% endblock %}
+
+{% block body %}
+    <section class="page-intro"><p class="eyebrow">Aperçu de la collection</p><div class="page-intro__row"><div><h1>Rapport Legacy</h1><p>Badges et moyennes des avis, film par film.</p></div><span class="report-badge">{{ rows|length }} film{{ rows|length == 1 ? '' : 's' }}</span></div></section>
+    <section class="report-table-wrap"><table class="report-table"><caption class="visually-hidden">Badge et moyenne des avis de chaque film</caption><thead><tr><th scope="col">Film</th><th scope="col">Badge</th><th scope="col">Moyenne des avis</th></tr></thead><tbody>{% for row in rows %}<tr><th scope="row"><a href="{{ path('app_movie_show', {id: row.movie.id}) }}">{{ row.movie.title }}</a></th><td><span class="tag-pill">{{ row.badge }}</span></td><td><span class="report-rating">{% if row.average %}<span aria-hidden="true">★</span> {{ row.average|number_format(2, ',', ' ') }} <small>/ 5</small>{% else %}<span class="report-rating__empty">Pas encore noté</span>{% endif %}</span></td></tr>{% else %}<tr><td class="report-empty" colspan="3"><strong>Aucun film à afficher.</strong><span>Le rapport apparaîtra ici lorsque la collection contiendra des films.</span></td></tr>{% endfor %}</tbody></table></section>
+{% endblock %}

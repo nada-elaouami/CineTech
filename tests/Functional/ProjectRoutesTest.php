@@ -3,6 +3,7 @@
 namespace App\Tests\Functional;
 
 use App\Entity\CineUniverse;
+use App\Entity\Category;
 use App\Entity\Movie;
 use App\Entity\User;
 use App\Repository\CineUniverseRepository;
@@ -12,6 +13,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 final class ProjectRoutesTest extends WebTestCase
 {
     private static ?int $movieId = null;
+    private static ?int $categoryId = null;
     private static ?int $ownerId = null;
     private static ?int $otherUserId = null;
     private static ?int $adminId = null;
@@ -79,11 +81,12 @@ final class ProjectRoutesTest extends WebTestCase
         $owner->setPassword($hash);
         $other->setPassword($hash);
         $admin->setPassword($hash);
-        $movie = (new Movie())->setTitle('Test Movie')->setDescription('A test film')->setDurationMinutes(120)->setReleaseDate(new \DateTimeImmutable('2000-01-01'));
+        $category = (new Category())->setName('Drama');
+        $movie = (new Movie())->setTitle('Test Movie')->setDescription('A test film')->setDurationMinutes(120)->setReleaseDate(new \DateTimeImmutable('2000-01-01'))->setCategory($category);
         $secondMovie = (new Movie())->setTitle('Second Test Movie')->setDescription('Another test film')->setDurationMinutes(95)->setReleaseDate(new \DateTimeImmutable('2002-01-01'));
         $universe = (new CineUniverse())->setName('Public Universe')->setDescription("Visible description <script>alert('XSS')</script>")->setOwner($owner)->addMovie($movie)->addMovie($secondMovie);
-        $em->persist($owner); $em->persist($other); $em->persist($admin); $em->persist($movie); $em->persist($secondMovie); $em->persist($universe); $em->flush();
-        self::$movieId = $movie->getId(); self::$ownerId = $owner->getId(); self::$otherUserId = $other->getId(); self::$adminId = $admin->getId(); self::$universeId = $universe->getId();
+        $em->persist($owner); $em->persist($other); $em->persist($admin); $em->persist($category); $em->persist($movie); $em->persist($secondMovie); $em->persist($universe); $em->flush();
+        self::$movieId = $movie->getId(); self::$categoryId = $category->getId(); self::$ownerId = $owner->getId(); self::$otherUserId = $other->getId(); self::$adminId = $admin->getId(); self::$universeId = $universe->getId();
         $em->clear(); $kernel->shutdown();
     }
 
@@ -99,6 +102,16 @@ final class ProjectRoutesTest extends WebTestCase
     {
         $client = static::createClient(); $client->request('GET', '/catalogue/999999');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testCatalogueFiltersMoviesByCategory(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/catalogue?category='.self::$categoryId);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.film-card h3', 'Test Movie');
+        self::assertSelectorTextNotContains('.film-card h3', 'Second Test Movie');
     }
 
     public function testLogoutInvalidatesSessionAndRedirectsHome(): void
@@ -161,6 +174,41 @@ final class ProjectRoutesTest extends WebTestCase
         $client->submit($form);
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorExists('#cine_universe_description_error1');
+    }
+
+    public function testOwnerCanCreateEditAndDeleteUniverse(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->user(self::$ownerId));
+
+        $crawler = $client->request('GET', '/cine-universes/nouveau');
+        self::assertResponseIsSuccessful();
+        $form = $crawler->selectButton('Enregistrer l’univers')->form([
+            'cine_universe[name]' => 'Universe CRUD Test',
+            'cine_universe[description]' => 'Collection créée pendant le test fonctionnel.',
+        ]);
+        $client->submit($form);
+        self::assertResponseRedirects();
+
+        $universe = static::getContainer()->get('doctrine')->getRepository(CineUniverse::class)->findOneBy(['name' => 'Universe CRUD Test']);
+        self::assertNotNull($universe);
+        $universeId = $universe->getId();
+
+        $crawler = $client->request('GET', '/cine-universes/'.$universeId.'/modifier');
+        self::assertResponseIsSuccessful();
+        $form = $crawler->selectButton('Enregistrer l’univers')->form([
+            'cine_universe[name]' => 'Universe CRUD Updated',
+            'cine_universe[description]' => 'Collection modifiée pendant le test fonctionnel.',
+        ]);
+        $client->submit($form);
+        self::assertResponseRedirects('/cine-universes/'.$universeId);
+        self::assertSame('Universe CRUD Updated', static::getContainer()->get('doctrine')->getRepository(CineUniverse::class)->find($universeId)?->getName());
+
+        $crawler = $client->request('GET', '/cine-universes/'.$universeId);
+        $form = $crawler->selectButton('Supprimer')->form();
+        $client->submit($form);
+        self::assertResponseRedirects('/cine-universes');
+        self::assertNull(static::getContainer()->get('doctrine')->getRepository(CineUniverse::class)->find($universeId));
     }
 
     public function testReviewPostUsesTheAuthenticatedAuthorAndMovie(): void

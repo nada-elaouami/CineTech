@@ -1,5 +1,33 @@
 {% extends 'base.html.twig' %}
+
 {% block title %}{{ movie.title }} · CinéTech{% endblock %}
-{% block body %}<h1>{{ movie.title }}</h1><p>{{ movie.category ? movie.category.name : 'Sans catégorie' }} · {{ movie.releaseDate ? movie.releaseDate|date('d/m/Y') : 'Date inconnue' }} · {{ movie.durationMinutes ? movie.durationMinutes ~ ' min' : 'Durée inconnue' }}</p><p>{{ movie.description }}</p>
-<h2>Avis</h2>{% for review in movie.reviews %}<article><strong>{{ review.rating }}/5 · Membre #{{ review.author.id }}</strong><p>{{ review.comment }}</p><small>{{ review.createdAt|date('d/m/Y H:i') }}</small></article>{% else %}<p>Aucun avis.</p>{% endfor %}
-{% if app.user %}<h2>Déposer un avis</h2>{{ form_start(reviewForm) }}{{ form_widget(reviewForm) }}<button>Publier</button>{{ form_end(reviewForm) }}{% else %}<p><a href="{{ path('app_login') }}">Connectez-vous</a> pour déposer un avis.</p>{% endif %}{% endblock %}
+
+{% block body %}
+    {% set movieImages = [
+        'https://images.unsplash.com/photo-1561722798-9a732d141027?auto=format&fit=crop&w=1800&q=88',
+        'https://images.unsplash.com/photo-1729006426245-b774fc155c1e?auto=format&fit=crop&w=1800&q=88',
+        'https://images.unsplash.com/photo-1777639629538-b96a43f6690d?auto=format&fit=crop&w=1800&q=88'
+    ] %}
+    {% set totalRatings = 0 %}{% for review in movie.reviews %}{% set totalRatings = totalRatings + review.rating %}{% endfor %}
+    <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ path('app_movie_index') }}">Films</a><span aria-hidden="true">/</span><span aria-current="page">{{ movie.title }}</span></nav>
+
+    <section class="movie-story">
+        <div class="movie-story__image"><img src="{{ movieImages[movie.id % (movieImages|length)] }}" alt="Photographie d’ambiance cinéma pour accompagner la fiche de {{ movie.title }}" fetchpriority="high"><span class="movie-story__image-note">Visuel d’ambiance, pas une affiche officielle</span></div>
+        <div class="movie-story__copy"><p class="eyebrow">{{ movie.category ? movie.category.name : 'À découvrir' }}</p><h1>{{ movie.title }}</h1><div class="movie-story__facts"><span>{{ movie.releaseDate ? movie.releaseDate|date('d/m/Y') : 'Date inconnue' }}</span><span>{{ movie.durationMinutes ? movie.durationMinutes ~ ' min' : 'Durée inconnue' }}</span>{% if movie.reviews|length %}<span class="movie-story__rating"><span aria-hidden="true">★</span> {{ (totalRatings / movie.reviews|length)|number_format(1, ',', ' ') }} / 5</span>{% endif %}</div><p class="movie-story__description">{{ movie.description ?: 'Aucune description n’a encore été ajoutée à ce film.' }}</p><a class="text-link" href="#reviews">Lire les avis <span aria-hidden="true">↓</span></a></div>
+    </section>
+
+    {% if is_granted('ROLE_ADMIN') %}<div class="movie-admin-actions"><a href="{{ path('app_movie_edit', {id: movie.id}) }}">Modifier le film</a><form method="post" action="{{ path('app_movie_delete', {id: movie.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('delete_movie_' ~ movie.id) }}"><button type="submit">Supprimer le film</button></form></div>{% endif %}
+
+    <section id="reviews" class="reviews-section" aria-labelledby="reviews-title">
+        <div class="section-heading"><div><p class="eyebrow">La conversation continue</p><h2 id="reviews-title">Avis des cinéphiles <span class="section-heading__count">{{ movie.reviews|length }}</span></h2></div></div>
+        <div class="reviews-layout">
+            <div class="review-list">
+                {% for review in movie.reviews %}<article class="review-card"><div class="review-card__header"><span class="review-avatar" aria-hidden="true">{{ review.author.id }}</span><div><strong>Cinéphile #{{ review.author.id }}</strong><time datetime="{{ review.createdAt|date('c') }}">{{ review.createdAt|date('d/m/Y H:i') }}</time></div><span class="rating-chip"><span aria-hidden="true">★</span> {{ review.rating }}/5</span></div><p>{{ review.comment }}</p></article>{% else %}<div class="empty-state"><span aria-hidden="true">✎</span><h3>Les premiers mots sont à vous.</h3><p>Aucun avis pour le moment. Qu’avez-vous pensé de ce film ?</p></div>{% endfor %}
+            </div>
+            <aside class="review-compose">
+                {% if app.user %}<p class="eyebrow">À vous de jouer</p><h3>Partagez votre avis</h3><p>Votre regard peut aider quelqu’un à choisir son prochain film.</p>{{ form_start(reviewForm, {attr: {class: 'styled-form'}}) }}{{ form_row(reviewForm.rating) }}{{ form_row(reviewForm.comment) }}{{ form_rest(reviewForm) }}<button class="button button--full" type="submit">Publier mon avis <span aria-hidden="true">↗</span></button>{{ form_end(reviewForm) }}
+                {% else %}<p class="eyebrow">À vous de jouer</p><h3>Un avis à partager ?</h3><p>Connectez-vous pour raconter votre expérience et échanger avec la communauté.</p><a class="button button--full" href="{{ path('app_login') }}">Se connecter <span aria-hidden="true">↗</span></a>{% endif %}
+            </aside>
+        </div>
+    </section>
+{% endblock %}
