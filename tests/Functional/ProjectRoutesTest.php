@@ -22,6 +22,53 @@ final class ProjectRoutesTest extends WebTestCase
         $kernel = new \App\Kernel('test', true);
         $kernel->boot();
         $em = $kernel->getContainer()->get('doctrine')->getManager();
+        $connectionParams = $em->getConnection()->getParams();
+        $projectDirectory = realpath(dirname(__DIR__, 2));
+        $varDirectory = dirname(__DIR__, 2).'/var';
+        $varDirectoryIsSymlink = is_link($varDirectory);
+        $databasePath = $varDirectory.'/cinetech_test.db';
+        $databaseIsSymlink = is_link($databasePath);
+        $canonicalVarDirectory = realpath($varDirectory);
+        $canonicalDatabasePath = realpath($databasePath);
+
+        if (false === $canonicalDatabasePath && false !== $canonicalVarDirectory && !$databaseIsSymlink) {
+            // SQLite may not have created its file yet; its canonical location
+            // is still unambiguous once the containing directory is resolved.
+            $canonicalDatabasePath = $canonicalVarDirectory.'/cinetech_test.db';
+        }
+
+        $expectedDatabasePath = false !== $projectDirectory
+            ? $projectDirectory.'/var/cinetech_test.db'
+            : null;
+        $databaseFileIsRegular = !file_exists($databasePath) || is_file($databasePath);
+
+        if ('test' !== $kernel->getEnvironment()
+            || 'pdo_sqlite' !== ($connectionParams['driver'] ?? null)
+            || $varDirectoryIsSymlink
+            || $databaseIsSymlink
+            || false === $projectDirectory
+            || false === $canonicalVarDirectory
+            || $canonicalVarDirectory !== $projectDirectory.'/var'
+            || !$databaseFileIsRegular
+            || null === $expectedDatabasePath
+            || $expectedDatabasePath !== $canonicalDatabasePath
+            || $canonicalDatabasePath !== ($connectionParams['path'] ?? null)
+        ) {
+            $environment = $kernel->getEnvironment();
+            $kernel->shutdown();
+
+            throw new \RuntimeException(sprintf(
+                'Refusing destructive test schema setup: expected APP_ENV=test and canonical SQLite database "%s" with non-symlink paths; got environment "%s", driver "%s", DBAL path "%s", canonical path "%s", var symlink "%s", database symlink "%s".',
+                $expectedDatabasePath ?? 'unresolvable',
+                $environment,
+                $connectionParams['driver'] ?? 'unknown',
+                $connectionParams['path'] ?? 'unknown',
+                $canonicalDatabasePath ?? 'unresolvable',
+                $varDirectoryIsSymlink ? 'yes' : 'no',
+                $databaseIsSymlink ? 'yes' : 'no',
+            ));
+        }
+
         $tool = new SchemaTool($em);
         $tool->dropSchema($em->getMetadataFactory()->getAllMetadata());
         $tool->createSchema($em->getMetadataFactory()->getAllMetadata());
