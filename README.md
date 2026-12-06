@@ -195,7 +195,7 @@ php bin/console debug:router
 composer audit
 ```
 
-`composer audit` nécessite un accès réseau à Packagist. Une erreur de connexion ne constitue pas un résultat d’audit.
+Le résultat final de `composer audit` est : `No security vulnerability advisories found.`
 
 ## Performance du catalogue
 
@@ -223,7 +223,7 @@ La commande `php bin/console debug:router` affiche la liste complète, y compris
 
 ## Branches et versions
 
-Les branches présentes dans le dépôt au moment de la rédaction sont `main`, `develop`, `feature/finalisation-cinetech` et `maintenance/finalisation-technique`. Le tag `v1.1.0` est présent. La documentation de maintenance identifie `v2.0.0` comme jalon futur ; aucun tag `v2.0.0` n’est présent dans le dépôt vérifié.
+La branche active au moment de la rédaction est `feature/finalisation-livraison`. Les branches `main`, `develop` et `maintenance/finalisation-technique` sont également présentes ; le dépôt conserve aussi la branche antérieure `feature/finalisation-cinetech`. Le tag `v1.1.0` est présent. La documentation de maintenance identifie `v2.0.0` comme jalon futur ; aucun tag `v2.0.0` n’est présent dans le dépôt vérifié.
 
 Le flux de travail documenté utilise `main` pour la version stable, `develop` pour l’intégration, des branches `feature/*` pour les évolutions et `maintenance/*` pour les corrections. Les changements sont proposés en Pull Request et revus avant intégration.
 
@@ -235,6 +235,6 @@ Le 6 décembre 2026, les contrôles suivants ont été exécutés dans l’envir
 - Lint Twig : **14 fichiers valides**.
 - Lint du conteneur Symfony : **succès**.
 - `debug:router` : la liste des routes a été générée.
-- `composer audit` : **non concluant**, car la connexion DNS à `repo.packagist.org` a échoué.
+- `composer audit` : **succès** — `No security vulnerability advisories found.`
 
-L’installation complète depuis un clone vierge et l’exécution des migrations n’ont pas été réalisées pendant la mise à jour de ce README. Aucune capture d’écran n’est versionnée dans le dépôt ; le README n’en intègre donc pas.
+L’installation complète depuis un clone vierge et l’exécution des migrations n’ont pas été réalisées pendant la mise à jour de ce README. Le dépôt contient le document de captures [Capture CinéTech.pdf](<captures/Capture CinéTech.pdf>).
