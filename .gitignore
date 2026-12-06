@@ -1,0 +1,36 @@
+
+###> Symfony / Environment ###
+/.env
+/.env.*
+!/.env.example
+/config/secrets/prod/prod.decrypt.private.php
+###< Symfony / Environment ###
+
+###> Symfony / Cache and Dependencies ###
+/var/
+/vendor/
+/public/bundles/
+/public/assets/
+/assets/vendor/
+###< Symfony / Cache and Dependencies ###
+
+###> PHPUnit ###
+/.phpunit.cache/
+/phpunit.xml
+###< PHPUnit ###
+
+###> macOS ###
+.DS_Store
+**/.DS_Store
+.AppleDouble
+.LSOverride
+###< macOS ###
+
+###> IDE ###
+.idea/
+.vscode/
+###< IDE ###
+
+###> Logs ###
+*.log
+###< Logs ###

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catalogue{% endblock %}
+
+{% block body %}
+    <h1>Catalogue des films</h1>
+
+    {% if search %}
+        <p>Recherche : {{ search }}</p>
+    {% endif %}
+{% endblock %}
