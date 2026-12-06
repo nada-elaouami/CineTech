@@ -1,1 +1,19 @@
-{% extends 'base.html.twig' %}{% block title %}{{ title }}{% endblock %}{% block body %}<h1>{{ title }}</h1>{{ form_start(form) }}{{ form_widget(form) }}<button>Enregistrer</button>{{ form_end(form) }}{% endblock %}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} · CineUniverse{% endblock %}
+
+{% block body %}
+    <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="{{ path('app_universe_index') }}">CineUniverse</a><span aria-hidden="true">/</span><span aria-current="page">{{ title }}</span></nav>
+    <section class="universe-form-page"><div class="universe-form-page__intro"><p class="eyebrow">Une idée, quelques films</p><h1>{{ title }}</h1><p>Donnez un nom à votre collection, racontez l’idée derrière elle et choisissez les films qui en font partie.</p></div>
+        <div class="universe-form-card"><div class="universe-form-card__image"><img src="https://images.unsplash.com/photo-1777639629538-b96a43f6690d?auto=format&fit=crop&w=1400&q=85" alt="Photographie d’un projecteur de film, en ambiance" loading="lazy" decoding="async"><span>Une collection se compose à votre rythme.</span></div><div class="universe-form-card__fields">
+            {{ form_start(form, {attr: {class: 'styled-form universe-form'}}) }}
+                {{ form_row(form.name) }}
+                {{ form_row(form.description) }}
+                <div class="form-field form-field--choices">{{ form_label(form.movies) }}{{ form_widget(form.movies, {attr: {class: 'movie-select'}}) }}{{ form_errors(form.movies) }}<span class="field-hint">Sélectionnez un ou plusieurs films. Sur ordinateur, maintenez Ctrl (ou ⌘) pour en choisir plusieurs.</span></div>
+                {{ form_rest(form) }}
+                <div class="form-actions"><a class="text-link" href="{{ path('app_universe_index') }}">Annuler</a><button class="button" type="submit">Enregistrer l’univers <span aria-hidden="true">↗</span></button></div>
+            {{ form_end(form) }}
+            <p class="owner-note">Le propriétaire est défini automatiquement avec votre compte.</p>
+        </div></div>
+    </section>
+{% endblock %}

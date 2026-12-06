@@ -1,1 +1,17 @@
-{% extends 'base.html.twig' %}{% block title %}CineUniverse · CinéTech{% endblock %}{% block body %}<h1>Univers cinématographiques</h1>{% if app.user %}<p><a href="{{ path('app_universe_new') }}">Créer un univers</a></p>{% endif %}{% for universe in universes %}<article><h2><a href="{{ path('app_universe_show', {id: universe.id}) }}">{{ universe.name }}</a></h2><p>{{ universe.description }}</p><small>Créé par {{ universe.owner.email }} · {{ universe.movies|length }} film(s)</small></article>{% else %}<p>Aucun univers partagé pour le moment.</p>{% endfor %}{% endblock %}
+{% extends 'base.html.twig' %}
+
+{% block title %}CineUniverse · CinéTech{% endblock %}
+
+{% block body %}
+    <section class="universe-intro"><div><p class="eyebrow">Vos films, votre fil rouge</p><h1>Des collections<br>qui vous ressemblent.</h1><p>Un genre, une époque, une humeur. Composez un parcours de films et partagez-le avec les autres cinéphiles.</p></div><div class="universe-intro__actions">{% if app.user %}<a class="button" href="{{ path('app_universe_new') }}">Créer mon univers <span aria-hidden="true">+</span></a>{% else %}<a class="button" href="{{ path('app_login') }}">Connectez-vous pour créer <span aria-hidden="true">↗</span></a>{% endif %}</div></section>
+    <section class="universe-collection" aria-labelledby="universe-list-title"><div class="section-heading"><div><p class="eyebrow">Imaginés par la communauté</p><h2 id="universe-list-title">À découvrir</h2></div><span class="section-heading__count">{{ universes|length }} collection{{ universes|length == 1 ? '' : 's' }}</span></div>
+        {% if universes is not empty %}<div class="universe-grid">{% for universe in universes %}
+            {% set collectionImages = [
+                'https://images.unsplash.com/photo-1779696305006-5766c74323c6?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1561722798-9a732d141027?auto=format&fit=crop&w=1200&q=85',
+                'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=1200&q=85'
+            ] %}
+            <article class="universe-card"><a class="universe-card__image" href="{{ path('app_universe_show', {id: universe.id}) }}" aria-label="Découvrir la collection {{ universe.name }}"><img src="{{ collectionImages[loop.index0 % (collectionImages|length)] }}" alt="Photographie d’ambiance cinéma pour la collection {{ universe.name }}" loading="lazy" decoding="async"><span>COLLECTION PERSONNELLE</span></a><div class="universe-card__body"><div class="universe-card__title-row"><h3><a href="{{ path('app_universe_show', {id: universe.id}) }}">{{ universe.name }}</a></h3><span>{{ universe.movies|length }} film{{ universe.movies|length == 1 ? '' : 's' }}</span></div><p>{{ universe.description|length > 160 ? universe.description|slice(0, 160) ~ '…' : universe.description }}</p><div class="universe-card__footer"><span>Par <strong>{{ universe.owner.email }}</strong></span><a href="{{ path('app_universe_show', {id: universe.id}) }}">Explorer <span aria-hidden="true">↗</span></a></div></div></article>
+        {% endfor %}</div>{% else %}<div class="empty-state empty-state--wide"><span class="empty-state__symbol" aria-hidden="true">✦</span><p class="eyebrow">La première collection reste à écrire</p><h2>Quel sera votre fil rouge ?</h2><p>Rassemblez les films d’une soirée, d’un genre ou d’une idée qui vous tient à cœur.</p>{% if app.user %}<a class="button" href="{{ path('app_universe_new') }}">Créer le premier univers <span aria-hidden="true">↗</span></a>{% else %}<a class="button" href="{{ path('app_login') }}">Connectez-vous pour commencer</a>{% endif %}</div>{% endif %}
+    </section>
+{% endblock %}
