@@ -1,27 +1,71 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}CinéTech{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        <style>body{font:16px/1.5 system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#172033}nav{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem}a{color:#174ea6}article{border:1px solid #d5dbea;padding:1rem;margin:1rem 0;border-radius:.5rem}label{display:block;margin-top:.8rem}input,textarea,select{max-width:100%;padding:.5rem}button{padding:.5rem .8rem}</style>
-
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#FAFAF8">
+        <meta name="description" content="CinéTech, découvrez des films, partagez vos avis et composez vos propres collections de cinéma.">
+        <title>{% block title %}CinéTech — Le cinéma se partage{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23E5484D%22/><path d=%22M25 17v30l24-15z%22 fill=%22white%22/></svg>">
+        {% block stylesheets %}{% endblock %}
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
 
         {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
         {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+            <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
+            <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+            <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
     <body>
-        <nav><a href="{{ path('app_home') }}">Accueil</a><a href="{{ path('app_movie_index') }}">Catalogue</a><a href="{{ path('app_universe_index') }}">CineUniverse</a><a href="{{ path('app_legacy_report') }}">Rapport Legacy</a>
-            {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('app_category_index') }}">Catégories</a><a href="{{ path('app_movie_new') }}">Ajouter un film</a>{% endif %}
-            {% if app.user %}<span>{{ app.user.userIdentifier }}</span><form method="post" action="{{ path('app_logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button>Déconnexion</button></form>{% else %}<a href="{{ path('app_login') }}">Connexion</a><a href="{{ path('app_register') }}">Inscription</a>{% endif %}</nav>
-        {% for message in app.flashes('success') %}<p role="status">{{ message }}</p>{% endfor %}
-        {% block body %}{% endblock %}
+        <a class="skip-link" href="#main-content">Aller au contenu</a>
+        <header class="site-header">
+            <div class="site-header__inner">
+                <a class="brand" href="{{ path('app_home') }}" aria-label="CinéTech, accueil">
+                    <span class="brand__symbol" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M11 7.5v17l14-8.5z" fill="currentColor"/></svg></span>
+                    <span class="brand__name">Ciné<span>Tech</span></span>
+                </a>
+                <details class="navigation">
+                    <summary class="navigation__toggle"><span class="navigation__toggle-icon" aria-hidden="true"></span><span>Menu</span></summary>
+                    <nav class="navigation__links" aria-label="Navigation principale">
+                        <a class="nav-link" href="{{ path('app_movie_index') }}">Explorer les films</a>
+                        <a class="nav-link" href="{{ path('app_universe_index') }}">CineUniverse</a>
+                        <a class="nav-link" href="{{ path('app_legacy_report') }}">Rapport Legacy</a>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a class="nav-link" href="{{ path('app_category_index') }}">Catégories</a>
+                            <a class="nav-link nav-link--admin" href="{{ path('app_movie_new') }}">Ajouter un film <span aria-hidden="true">+</span></a>
+                        {% endif %}
+                        {% if app.user %}
+                            <span class="account-label" title="Connecté en tant que {{ app.user.userIdentifier }}"><span class="account-label__dot" aria-hidden="true"></span>{{ app.user.userIdentifier }}</span>
+                            <form class="logout-form" method="post" action="{{ path('app_logout') }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                                <button class="button button--quiet button--small" type="submit">Déconnexion</button>
+                            </form>
+                        {% else %}
+                            <a class="nav-link" href="{{ path('app_login') }}">Connexion</a>
+                            <a class="button button--small" href="{{ path('app_register') }}">Créer un compte</a>
+                        {% endif %}
+                    </nav>
+                </details>
+            </div>
+        </header>
+
+        {% for message in app.flashes('success') %}
+            <div class="flash-message" role="status"><span aria-hidden="true">✓</span>{{ message }}</div>
+        {% endfor %}
+
+        <main id="main-content" class="page-shell">
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="site-footer__inner">
+                <a class="brand brand--footer" href="{{ path('app_home') }}"><span class="brand__symbol" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M11 7.5v17l14-8.5z" fill="currentColor"/></svg></span><span class="brand__name">Ciné<span>Tech</span></span></a>
+                <p>Un film, une histoire. À vous de choisir la suite.</p>
+                <span class="site-footer__copyright">© {{ 'now'|date('Y') }} CinéTech</span>
+            </div>
+        </footer>
     </body>
 </html>

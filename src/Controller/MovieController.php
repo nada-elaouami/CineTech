@@ -6,6 +6,7 @@ use App\Entity\Movie;
 use App\Entity\Review;
 use App\Form\MovieType;
 use App\Form\ReviewType;
+use App\Repository\CategoryRepository;
 use App\Repository\MovieRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,10 +19,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class MovieController extends AbstractController
 {
     #[Route('/catalogue', name: 'app_movie_index', methods: ['GET'])]
-    public function index(Request $request, MovieRepository $movies): Response
+    public function index(Request $request, MovieRepository $movies, CategoryRepository $categories): Response
     {
         $search = $request->query->getString('search');
-        return $this->render('movie/index.html.twig', ['movies' => $movies->findForCatalogue($search), 'search' => $search]);
+        $categoryId = $request->query->getInt('category') ?: null;
+
+        return $this->render('movie/index.html.twig', [
+            'movies' => $movies->findForCatalogue($search, $categoryId),
+            'search' => $search,
+            'categories' => $categories->findBy([], ['name' => 'ASC']),
+            'categoryId' => $categoryId,
+        ]);
     }
 
     #[Route('/api/catalogue', name: 'api_movie_list', methods: ['GET'])]

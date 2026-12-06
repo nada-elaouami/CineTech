@@ -1,3 +1,42 @@
 {% extends 'base.html.twig' %}
-{% block title %}Accueil · CinéTech{% endblock %}
-{% block body %}<h1>Bienvenue sur CinéTech</h1><p>Explorez le catalogue, partagez vos avis et composez des univers cinématographiques personnalisés.</p><p><a href="{{ path('app_movie_index') }}">Découvrir les films</a> · <a href="{{ path('app_universe_index') }}">Explorer les univers</a></p>{% endblock %}
+
+{% block title %}CinéTech — Le cinéma se partage{% endblock %}
+
+{% block body %}
+    <section class="home-hero" aria-labelledby="hero-title">
+        <div class="home-hero__media" aria-hidden="true"><img class="home-hero__photo" src="https://images.unsplash.com/photo-1795152518605-fcc000c08a8f?auto=format&fit=crop&w=2400&q=88" alt="" fetchpriority="high"><span class="home-hero__scrim"></span></div>
+        <div class="home-hero__content">
+            <p class="eyebrow eyebrow--light"><span></span> Bienvenue chez CinéTech</p>
+            <h1 id="hero-title">Les histoires<br>qu’on aime <em>se partagent.</em></h1>
+            <p>Découvrez votre prochain film, échangez vos impressions et rassemblez les histoires qui comptent pour vous.</p>
+            <div class="button-row">
+                <a class="button" href="{{ path('app_movie_index') }}">Explorer les films <span aria-hidden="true">↗</span></a>
+                <a class="button button--hero-quiet" href="{{ app.user ? path('app_universe_new') : path('app_login') }}">Créer mon CineUniverse <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+        <span class="home-hero__caption">Une place pour chaque histoire.</span>
+    </section>
+
+    <section class="home-section" aria-labelledby="popular-title">
+        <div class="section-heading"><div><p class="eyebrow">À voir et à revoir</p><h2 id="popular-title">Films populaires</h2></div><a class="section-link" href="{{ path('app_movie_index') }}">Tout le catalogue <span aria-hidden="true">↗</span></a></div>
+        {% if popularMovies is not empty %}
+            <div class="film-grid film-grid--popular">{% for movie in popularMovies %}{% include 'components/_movie_card.html.twig' with {movie: movie, imageIndex: loop.index0, showRating: true} only %}{% endfor %}</div>
+        {% else %}
+            <div class="home-empty"><p>Les premiers films arrivent bientôt dans la sélection.</p><a href="{{ path('app_movie_index') }}">Découvrir le catalogue <span aria-hidden="true">→</span></a></div>
+        {% endif %}
+    </section>
+
+    <section class="home-section home-section--recent" aria-labelledby="recent-title">
+        <div class="section-heading"><div><p class="eyebrow">Fraîchement ajoutés</p><h2 id="recent-title">Derniers ajouts</h2></div><a class="section-link" href="{{ path('app_movie_index') }}">Explorer tous les films <span aria-hidden="true">↗</span></a></div>
+        {% if recentMovies is not empty %}
+            <div class="film-grid film-grid--recent">{% for movie in recentMovies %}{% include 'components/_movie_card.html.twig' with {movie: movie, imageIndex: loop.index0 + 1} only %}{% endfor %}</div>
+        {% else %}
+            <div class="home-empty"><p>La collection est prête à accueillir ses premiers films.</p><a href="{{ path('app_movie_index') }}">Voir le catalogue <span aria-hidden="true">→</span></a></div>
+        {% endif %}
+    </section>
+
+    <section class="universe-promo" aria-labelledby="universe-promo-title">
+        <div class="universe-promo__image"><img src="https://images.unsplash.com/photo-1779696305006-5766c74323c6?auto=format&fit=crop&w=1200&q=85" alt="Un projecteur de cinéma ancien, dans une lumière chaleureuse" loading="lazy" decoding="async"><span>Des films réunis par vous</span></div>
+        <div class="universe-promo__copy"><p class="eyebrow">Votre collection personnelle</p><h2 id="universe-promo-title">Et si vous faisiez<br>votre propre programme ?</h2><p>Un thème, une humeur, une soirée entre amis. CineUniverse vous aide à réunir vos films et à partager votre sélection.</p><a class="button" href="{{ path('app_universe_index') }}">Découvrir CineUniverse <span aria-hidden="true">↗</span></a></div>
+    </section>
+{% endblock %}

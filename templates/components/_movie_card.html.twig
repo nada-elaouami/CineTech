@@ -1,0 +1,32 @@
+{% set movieImages = [
+    'https://images.unsplash.com/photo-1561722798-9a732d141027?auto=format&fit=crop&w=1100&q=85',
+    'https://images.unsplash.com/photo-1729006426245-b774fc155c1e?auto=format&fit=crop&w=1100&q=85',
+    'https://images.unsplash.com/photo-1779696305006-5766c74323c6?auto=format&fit=crop&w=1100&q=85',
+    'https://images.unsplash.com/photo-1777639629538-b96a43f6690d?auto=format&fit=crop&w=1100&q=85',
+    'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?auto=format&fit=crop&w=1100&q=85'
+] %}
+{% set photoIndex = (imageIndex|default(0)) % (movieImages|length) %}
+{% set totalRatings = 0 %}
+{% set ratingsCount = 0 %}
+{% if showRating|default(false) %}
+    {% for review in movie.reviews %}{% set totalRatings = totalRatings + review.rating %}{% set ratingsCount = ratingsCount + 1 %}{% endfor %}
+{% endif %}
+<article class="film-card">
+    <a class="film-card__image" href="{{ path('app_movie_show', {id: movie.id}) }}" aria-label="Découvrir le film {{ movie.title }}">
+        <img src="{{ movieImages[photoIndex] }}" alt="Photographie d’ambiance cinéma, illustration pour {{ movie.title }}" loading="lazy" decoding="async">
+        <span class="film-card__photo-label">Photo d’ambiance</span>
+        {% if movie.category %}<span class="film-card__category">{{ movie.category.name }}</span>{% endif %}
+    </a>
+    <div class="film-card__content">
+        <div class="film-card__title-row"><h3><a href="{{ path('app_movie_show', {id: movie.id}) }}">{{ movie.title }}</a></h3>{% if movie.releaseDate %}<span class="film-card__year">{{ movie.releaseDate|date('Y') }}</span>{% endif %}</div>
+        {% if showRating|default(false) %}
+            <p class="film-card__rating"><span aria-hidden="true">★</span>{% if ratingsCount %}<strong>{{ (totalRatings / ratingsCount)|number_format(1, ',', ' ') }}</strong><span> / 5 · {{ ratingsCount }} avis</span>{% else %}<span>Pas encore noté</span>{% endif %}</p>
+        {% elseif movie.durationMinutes %}
+            <p class="film-card__meta">{{ movie.durationMinutes }} min{% if movie.category %}<span aria-hidden="true"> · </span>{{ movie.category.name }}{% endif %}</p>
+        {% endif %}
+        {% if movie.description %}<p class="film-card__description">{{ movie.description|length > 105 ? movie.description|slice(0, 105) ~ '…' : movie.description }}</p>{% endif %}
+        {% if is_granted('ROLE_ADMIN') %}
+            <div class="film-card__admin"><a href="{{ path('app_movie_edit', {id: movie.id}) }}">Modifier</a><form method="post" action="{{ path('app_movie_delete', {id: movie.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('delete_movie_' ~ movie.id) }}"><button type="submit">Supprimer</button></form></div>
+        {% endif %}
+    </div>
+</article>
