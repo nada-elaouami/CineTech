@@ -3,6 +3,7 @@
 /.env
 /.env.*
 !/.env.example
+!/.env.test
 /config/secrets/prod/prod.decrypt.private.php
 ###< Symfony / Environment ###
 

@@ -1,0 +1,5 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ movie.title }} · CinéTech{% endblock %}
+{% block body %}<h1>{{ movie.title }}</h1><p>{{ movie.category ? movie.category.name : 'Sans catégorie' }} · {{ movie.releaseDate ? movie.releaseDate|date('d/m/Y') : 'Date inconnue' }} · {{ movie.durationMinutes ? movie.durationMinutes ~ ' min' : 'Durée inconnue' }}</p><p>{{ movie.description }}</p>
+<h2>Avis</h2>{% for review in movie.reviews %}<article><strong>{{ review.rating }}/5 · Membre #{{ review.author.id }}</strong><p>{{ review.comment }}</p><small>{{ review.createdAt|date('d/m/Y H:i') }}</small></article>{% else %}<p>Aucun avis.</p>{% endfor %}
+{% if app.user %}<h2>Déposer un avis</h2>{{ form_start(reviewForm) }}{{ form_widget(reviewForm) }}<button>Publier</button>{{ form_end(reviewForm) }}{% else %}<p><a href="{{ path('app_login') }}">Connectez-vous</a> pour déposer un avis.</p>{% endif %}{% endblock %}
